@@ -1,0 +1,13 @@
+.tools/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+.cursor/
+agent-transcripts/
+*.tmp
+__pycache__/
+.rembg/

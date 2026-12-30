@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIUI · Agent 协助复习</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="tablet" id="tablet">
+      <div class="edge-hit" id="edgeHit" title="从左缘右滑打开导航" hidden></div>
+
+      <aside class="nav" id="sideNav">
+        <div class="nav-top">
+          <div class="nav-greeting">
+            <p class="nav-hi">Hi, 同学</p>
+            <p class="nav-date" id="navDate">—</p>
+          </div>
+          <div class="nav-top-actions">
+            <button type="button" class="nav-icon-btn" title="日程" aria-label="日程">
+              <img src="assets/icon-calendar.svg" alt="" />
+            </button>
+            <button type="button" class="nav-icon-btn" id="btnNavLayout" title="布局 · 收起侧栏" aria-label="布局">
+              <img src="assets/icon-layout.svg" alt="" />
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-scroll">
+          <button class="tutor-card dean" type="button" data-tutor="dean">
+            <span class="avatar-wrap tone-blue"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+            <span class="tutor-meta">
+              <strong>教导主任</strong>
+              <small>课后小结已整理</small>
+            </span>
+          </button>
+
+          <div class="nav-section">
+            <p class="nav-label">今日助教</p>
+            <button class="tutor-card active" type="button" data-tutor="math">
+              <span class="avatar-wrap tone-purple"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+              <span class="tutor-meta">
+                <strong>高等数学助教</strong>
+                <small>15:00 上课 · 建议预习</small>
+              </span>
+            </button>
+            <button class="tutor-card" type="button" data-tutor="cs">
+              <span class="avatar-wrap tone-cyan"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+              <span class="tutor-meta">
+                <strong>计算机科学助教</strong>
+                <small>17:00 · 数据结构</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="nav-section">
+            <p class="nav-label">其他学科</p>
+            <button class="tutor-card" type="button" data-tutor="eng">
+              <span class="avatar-wrap tone-sky"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+              <span class="tutor-meta">
+                <strong>大学英语助教</strong>
+                <small>文字对话 · 可开语音</small>
+              </span>
+            </button>
+            <button class="tutor-card" type="button" data-tutor="nursing">
+              <span class="avatar-wrap tone-mint"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+              <span class="tutor-meta">
+                <strong>护理学助教</strong>
+                <small>系统评估</small>
+              </span>
+            </button>
+            <button class="tutor-card" type="button" data-tutor="law">
+              <span class="avatar-wrap tone-lilac"><img class="tutor-avatar" src="assets/lumo-figma.png" alt="" /></span>
+              <span class="tutor-meta">
+                <strong>法学助教</strong>
+                <small>合同要件</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-add" id="btnAddTutor">
+          <img src="assets/icon-plus.svg" alt="" />
+          <span>新增助教</span>
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="header">
+          <div class="header-left">
+            <button type="button" class="nav-toggle" id="btnNavToggle" title="收起/展开导航" hidden aria-label="导航">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <span class="avatar-wrap tone-purple header-avatar" id="headerAvatarWrap">
+              <img class="lumo" id="headerLumo" src="assets/lumo-figma.png" alt="" data-role="tutor" />
+            </span>
+            <div class="header-title-block">
+              <h1 id="headerTitle">高等数学助教</h1>
+              <p class="header-sub" id="sparkLine" hidden>准备好了 · 随时开始复习</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="mode-switch" role="tablist" aria-label="交互模式">
+              <button type="button" class="mode-btn on" data-mode="chat" role="tab" aria-selected="true">对话</button>
+              <button type="button" class="mode-btn" data-mode="canvas" role="tab" aria-selected="false">自由练</button>
+              <button type="button" class="mode-btn" data-mode="teach" role="tab" aria-selected="false">讲授</button>
+            </div>
+            <span class="spark-pills" id="sparkPills" hidden>
+              <span class="spark" data-i="0">◇</span>
+              <span class="spark" data-i="1">◇</span>
+              <span class="spark" data-i="2">◇</span>
+            </span>
+            <button class="icon-btn" type="button" title="更多" aria-label="更多">
+              <img src="assets/icon-more.svg" alt="" width="16" height="16" />
+            </button>
+            <button class="icon-btn" type="button" id="btnReset" title="重置" aria-label="重置">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8a5 5 0 1 1 1.2 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 4.5V8h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="space-btn" id="btnSubjectSpace" title="学科空间">
+              <img src="assets/icon-space.svg" alt="" width="14" height="14" />
+              <span>学科空间</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="main-body" id="mainBody">
+        <div class="mode-pane" id="modeChat">
+          <div class="chat-wrap" id="dropZone">
+            <div class="drop-overlay" id="dropOverlay" hidden>
+              <div class="drop-card">
+                <div class="drop-icon">↓</div>
+                <p>松手，我来帮你出复习剧本</p>
+                <small>支持笔记、课件、板书照片</small>
+              </div>
+            </div>
+            <div class="chat" id="chat"></div>
+          </div>
+          <div class="dock">
+            <div class="context-chips" id="contextChips"></div>
+            <div class="suggest" id="suggest"></div>
+            <form class="composer" id="composer">
+              <button type="button" class="plus" id="btnAttach" title="添加资料" aria-label="添加">
+                <img src="assets/icon-plus-btn.svg" alt="" width="18" height="18" />
+              </button>
+              <input type="text" id="input" placeholder="有什么可以帮你的？" autocomplete="off" />
+              <button type="button" class="voice-enter" id="btnVoiceEnter" hidden title="进入语音对话">
+                <img src="assets/icon-voice.svg" alt="" width="14" height="14" />
+                <span>语音对话</span>
+              </button>
+              <button type="button" class="mic" id="btnMic" title="语音输入" aria-label="语音">
+                <img src="assets/icon-voice.svg" alt="" width="16" height="16" />
+              </button>
+              <button type="submit" class="send" aria-label="发送">
+                <img src="assets/icon-send.svg" alt="" width="18" height="18" />
+              </button>
+            </form>
+            <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.md" hidden />
+          </div>
+
+          <div class="voice-call" id="voiceCall" hidden>
+            <div class="voice-scene">
+              <div class="voice-orb-wrap" id="voiceOrbWrap">
+                <span class="voice-ring"></span>
+                <span class="voice-ring r2"></span>
+                <span class="voice-ring r3"></span>
+                <div class="voice-orb">
+                  <img src="assets/lumo-figma.png" alt="" />
+                </div>
+              </div>
+              <p class="voice-status" id="voiceStatus">语音对话中</p>
+              <p class="voice-caption" id="voiceCaption">Hi — ready for clinic English?</p>
+              <div class="voice-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="voice-replies" id="voiceReplies"></div>
+            </div>
+            <div class="voice-dock">
+              <button type="button" class="voice-side-btn" id="btnVoiceCanvas" title="去自由练">自由练</button>
+              <button type="button" class="voice-mic" id="btnVoiceMic" aria-label="按住说话">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M7 11a5 5 0 0 0 10 0M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button type="button" class="voice-side-btn" id="btnVoiceEnd" title="结束">结束</button>
+            </div>
+            <p class="voice-hint">按住麦克风说话，松开后助教用英文反馈 · 也可点下方选项</p>
+          </div>
+        </div>
+
+        <div class="mode-pane" id="modeTeach" hidden>
+          <div class="teach-room" id="teachRoom">
+            <div class="teach-stage">
+              <div class="teach-board-frame" id="teachBoardFrame">
+                <div class="teach-world-clip">
+                  <div class="teach-world" id="teachWorld">
+                    <canvas id="teachCanvas" width="3600" height="2400"></canvas>
+                    <div class="teach-grid" aria-hidden="true"></div>
+                  </div>
+                </div>
+
+                <div class="spirit-float" id="spiritFloat" aria-label="学生小芽">
+                  <div class="spirit-card" id="spiritCard">
+                    <p class="spirit-bubble" id="spiritBubble">准备好听课啦～</p>
+                  </div>
+                  <div class="spirit-stage" id="spiritStage" data-stage="0" data-face="idle">
+                    <div class="spirit-aura"></div>
+                    <div class="spirit-spark" aria-hidden="true"></div>
+                    <div class="spirit-body spirit-body--art" id="spiritBody">
+                      <img class="spirit-art" id="spiritArt" src="assets/spirit-sprout-0.png" alt="小芽" />
+                    </div>
+                    <div class="spirit-shadow"></div>
+                  </div>
+                  <p class="spirit-name" id="spiritName">小芽 · 初见</p>
+                  <div class="teach-growth spirit-growth" id="headerTeachGrowth">
+                    <span id="teachXpLabel">掌握 0%</span>
+                    <div class="teach-xp"><i id="teachXpFill"></i></div>
+                  </div>
+                </div>
+
+                <p class="teach-board-hint" id="teachHint">点「开始讲述」边说边写 · 双指拖移无限白板 · 滚轮缩放</p>
+              </div>
+            </div>
+
+            <div class="teach-dock">
+              <div class="teach-tools" role="toolbar">
+                <button type="button" class="teach-tool on" data-tool="pen" title="书写（默认）">笔</button>
+                <button type="button" class="teach-tool" data-tool="eraser" title="擦除">擦</button>
+                <button type="button" class="teach-tool" id="btnTeachClear" title="清空">清</button>
+              </div>
+              <button type="button" class="teach-speak" id="btnTeachSpeak" aria-pressed="false">
+                <span class="teach-speak-pulse"></span>
+                <strong id="teachSpeakLabel">开始讲述</strong>
+                <small id="teachSpeakHint">点一下开始语音输入</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-pane" id="modeCanvas" hidden>
+          <div class="classroom classroom-full">
+            <section class="board board-full" aria-label="自由练">
+              <div class="board-top">
+                <div class="mission-tabs" id="missionTabs"></div>
+                <div class="tool-bar" id="toolBar"></div>
+              </div>
+
+              <div class="board-stage" id="boardStage">
+                <div class="canvas-view" id="viewMath" data-subject="math">
+                  <div class="math-panel" id="panelLimit" data-mission="limit">
+                    <svg id="limitSvg" class="math-svg" viewBox="0 0 640 420" aria-label="极限：拖向 x=2">
+                      <text class="plot-title" x="68" y="28">f(x) = x² · 空心处可以没有定义</text>
+                      <g id="limitWorld">
+                        <line x1="56" y1="356" x2="604" y2="356" class="axis" />
+                        <line x1="56" y1="356" x2="56" y2="44" class="axis" />
+                        <line id="limLineL" class="guide-l" />
+                        <line id="limLineA" class="guide-a" />
+                        <path id="limCurve" class="curve" fill="none" />
+                      </g>
+                      <circle id="limHole" class="hole" r="7" />
+                      <text id="limTagL" class="guide-text">4</text>
+                      <text id="limTagA" class="guide-text">x=2</text>
+                      <line id="probeV" class="probe-line" />
+                      <circle id="probe" class="probe" r="10" />
+                      <text id="probeLabel" class="probe-label">x</text>
+                    </svg>
+                    <div class="math-foot">
+                      <div class="readout" id="readout">
+                        <span>x → <strong id="rx">?</strong></span>
+                        <span>x² → <strong id="ry">?</strong></span>
+                        <span>|x²−4| → <strong id="rd">?</strong></span>
+                        <span>缩放 → <strong id="rz">1.0×</strong></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="math-panel" id="panelDeriv" data-mission="deriv" hidden>
+                    <svg id="derivSvg" class="math-svg" viewBox="0 0 640 420" aria-label="导数：割线变成切线">
+                      <line x1="56" y1="356" x2="604" y2="356" class="axis" />
+                      <line x1="56" y1="356" x2="56" y2="44" class="axis" />
+                      <text x="590" y="374" class="axis-label">x</text>
+                      <text x="34" y="52" class="axis-label">y</text>
+                      <line id="derivRun" class="run-line" opacity="0" />
+                      <line id="derivRise" class="run-line" opacity="0" />
+                      <path id="derivCurve" class="curve" fill="none" />
+                      <line id="derivTan" class="tangent" />
+                      <line id="derivSec" class="secant" />
+                      <circle id="ptA" class="probe" r="9" />
+                      <circle id="ptB" class="pt-b" r="9" />
+                      <text id="labelA" class="probe-label">A</text>
+                      <text id="labelB" class="pt-b-label">B</text>
+                      <text class="plot-title" x="68" y="28">拖动 A、B · 虚线割线落到实线切线</text>
+                    </svg>
+                    <div class="math-foot">
+                      <div class="readout">
+                        <span>Δx → <strong id="dDx">?</strong></span>
+                        <span>斜率 → <strong id="dSec">?</strong></span>
+                        <span>线间间隙 → <strong id="dGap">?</strong></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="math-panel" id="panelIntegral" data-mission="integral" hidden>
+                    <svg id="integralSvg" class="math-svg" viewBox="0 0 640 420" aria-label="定积分：矩形求和">
+                      <line x1="56" y1="356" x2="604" y2="356" class="axis" />
+                      <line x1="56" y1="356" x2="56" y2="44" class="axis" />
+                      <text x="590" y="374" class="axis-label">x</text>
+                      <text x="34" y="52" class="axis-label">y</text>
+                      <g id="integralRects"></g>
+                      <path id="integralCurve" class="curve" fill="none" />
+                      <text class="plot-title" x="68" y="28">f(x) = 0.85 + 1.35 sin(πx/6)</text>
+                    </svg>
+                    <div class="math-foot">
+                      <div class="readout">
+                        <span>n → <strong id="iN">4</strong></span>
+                        <span>矩形和 → <strong id="iSum">?</strong></span>
+                        <span>精确值 → <strong id="iTrue">?</strong></span>
+                        <span>误差 → <strong id="iErr">?</strong></span>
+                      </div>
+                      <div class="sliders">
+                        <label>矩形个数 n<input type="range" id="integralN" min="2" max="28" step="1" value="4" /></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="math-panel" id="panelSolid" data-mission="solid" hidden>
+                    <svg id="solidSvg" class="math-svg" viewBox="0 0 640 420" aria-label="旋转体">
+                      <defs>
+                        <linearGradient id="solidFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#945feb" stop-opacity="0.5" />
+                          <stop offset="50%" stop-color="#efe7ff" stop-opacity="0.22" />
+                          <stop offset="100%" stop-color="#7943d5" stop-opacity="0.4" />
+                        </linearGradient>
+                      </defs>
+                      <text class="plot-title" id="solidState" x="68" y="28">平面图形 · 拖动角度旋转</text>
+                      <path id="solidBody" class="solid-body" fill="url(#solidFill)" />
+                      <g id="solidRings"></g>
+                      <line id="solidAxis" class="guide-a" />
+                      <text id="solidAxisLabel" class="guide-text">轴</text>
+                      <path id="solidMirror" class="mirror-line" fill="none" />
+                      <path id="solidProfile" class="curve" fill="none" />
+                    </svg>
+                    <div class="math-foot">
+                      <div class="readout">
+                        <span>θ → <strong id="sAng">0°</strong></span>
+                        <span>已转体积 → <strong id="sSweep">?</strong></span>
+                        <span>整圈体积 → <strong id="sVol">?</strong></span>
+                      </div>
+                      <div class="sliders">
+                        <label>旋转角度 θ<input type="range" id="solidAngle" min="0" max="360" step="1" value="0" /></label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="math-panel" id="panelPartial" data-mission="partial" hidden>
+                    <svg id="partialSvg" class="math-svg" viewBox="0 0 640 420" aria-label="偏导数">
+                      <text class="plot-title" x="68" y="26">z = 0.28x² + 0.10y²</text>
+                      <path id="partialFloor" class="floor-line" />
+                      <path id="partialSkin" class="surface-skin" />
+                      <path id="partialGrid" class="grid-line" />
+                      <path id="partialSlice" class="slice-line" />
+                      <line id="partialDrop" class="drop-line" />
+                      <line id="partialRun" class="run-line" />
+                      <line id="partialRise" class="delta-line" />
+                      <circle id="partialPt" class="probe" r="8" />
+                      <text id="partialTagX" class="axis-label">x</text>
+                      <text id="partialTagY" class="axis-label">y</text>
+                      <text id="partialTagZ" class="axis-label">z</text>
+                    </svg>
+                    <div class="math-foot">
+                      <div class="readout">
+                        <span>x → <strong id="pX">?</strong></span>
+                        <span>y → <strong id="pY">?</strong></span>
+                        <span>z → <strong id="pZ">?</strong></span>
+                        <span>Δz → <strong id="pDz">?</strong></span>
+                        <span><em id="pRateLabel">Δz/Δx</em> → <strong id="pRate">?</strong></span>
+                      </div>
+                      <div class="sliders">
+                        <div class="partial-modes">
+                          <button type="button" class="tool on" id="partialModeX">固定 y · 沿 x</button>
+                          <button type="button" class="tool" id="partialModeY">固定 x · 沿 y</button>
+                        </div>
+                        <label><span id="partialFixedLabel">固定 y</span><input type="range" id="partialFixed" min="-20" max="20" step="1" value="6" /></label>
+                        <label><span id="partialMoveLabel">沿 x 移动</span><input type="range" id="partialMove" min="-20" max="20" step="1" value="-14" /></label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="canvas-view" id="viewCs" data-subject="cs" hidden>
+                  <div class="cs-layout">
+                    <div class="cs-stage" id="csStage">
+                      <p class="cs-course" id="csCourse">CS2101 · 数据结构与算法基础</p>
+                      <h3 id="csTopicTitle">算法复杂度</h3>
+                      <p class="cs-body" id="csTopicBody">选择上方任务卡片开始。</p>
+                      <div class="cs-viz" id="csViz" aria-label="演练区"></div>
+                    </div>
+                    <div class="cs-side">
+                      <p class="sys-eyebrow">课堂检测</p>
+                      <h3 id="csQuiz">—</h3>
+                      <div class="cs-answers" id="csAnswers"></div>
+                      <p class="muted" id="csExplain"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="canvas-view" id="viewNursing" data-subject="nursing" hidden>
+                  <div class="nursing-layout">
+                    <div class="body-map realism" id="bodyMap" aria-label="人体系统示意图">
+                      <img class="anatomy-img" src="assets/anatomy-body.jpg" alt="人体系统示意图" />
+                      <button type="button" class="hotspot" style="left:42%;top:6%;width:16%;height:10%" data-sys="neuro" title="神经系统"></button>
+                      <button type="button" class="hotspot" style="left:44%;top:17%;width:12%;height:6%" data-sys="endo" title="内分泌"></button>
+                      <button type="button" class="hotspot" style="left:28%;top:22%;width:44%;height:18%" data-sys="resp" title="呼吸系统"></button>
+                      <button type="button" class="hotspot heart" style="left:40%;top:32%;width:20%;height:10%" data-sys="circ" title="循环系统"></button>
+                      <button type="button" class="hotspot" style="left:30%;top:42%;width:40%;height:22%" data-sys="digest" title="消化系统"></button>
+                      <button type="button" class="hotspot" style="left:34%;top:64%;width:32%;height:10%" data-sys="urinary" title="泌尿系统"></button>
+                      <button type="button" class="hotspot" style="left:22%;top:76%;width:22%;height:18%" data-sys="motor" title="运动系统"></button>
+                      <button type="button" class="hotspot" style="left:56%;top:76%;width:22%;height:18%" data-sys="motor" title="运动系统"></button>
+                      <p class="body-hint">真实系统示意图 · 点击热点复习评估要点</p>
+                    </div>
+                    <div class="sys-panel" id="sysPanel">
+                      <p class="sys-eyebrow">专业类目 · 健康评估</p>
+                      <h3 id="sysTitle">选择示意图上的系统</h3>
+                      <div class="sys-tags" id="sysTags"></div>
+                      <div class="sys-body" id="sysBody">
+                        <p class="muted">基于人体系统示意图：点选器官区域，延展解剖生理 → 评估手法 → 护理问题。</p>
+                      </div>
+                      <div class="assess-row" id="assessRow">
+                        <button type="button" class="assess-btn" data-assess="inspect">视诊</button>
+                        <button type="button" class="assess-btn" data-assess="palpate">触诊</button>
+                        <button type="button" class="assess-btn" data-assess="percuss">叩诊</button>
+                        <button type="button" class="assess-btn" data-assess="auscult">听诊</button>
+                        <button type="button" class="assess-btn" data-assess="olfact">嗅诊</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="canvas-view" id="viewEng" data-subject="eng" hidden>
+                  <div class="eng-layout">
+                    <div class="eng-scene" id="engScene">
+                      <p class="eng-prompt" id="engPrompt">Build the sentence · 拖词成句</p>
+                      <div class="eng-slots" id="engSlots"></div>
+                      <div class="eng-bank" id="engBank"></div>
+                      <div class="eng-actions">
+                        <button type="button" class="primary-lite" id="btnCheckEng">检查</button>
+                        <button type="button" class="tool" id="btnHintEng">提示</button>
+                        <button type="button" class="tool" id="btnResetEng">重排</button>
+                      </div>
+                    </div>
+                    <div class="eng-side">
+                      <div class="eng-card">
+                        <p class="sys-eyebrow">Focus</p>
+                        <h3 id="engFocus">Present perfect</h3>
+                        <p id="engTip" class="muted">把词块点进空位，组成自然英文。</p>
+                      </div>
+                      <div class="eng-vocab" id="engVocab"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="canvas-view" id="viewLaw" data-subject="law" hidden>
+                  <div class="law-layout">
+                    <div class="law-case">
+                      <p class="sys-eyebrow">案例画板 · 买卖合同是否成立</p>
+                      <h3 id="lawCaseTitle">「二手平板」要约与承诺</h3>
+                      <p class="law-fact" id="lawFact">甲在群里说：「我这台平板 1200 卖，今晚有效。」乙回复「要了，明天转账」。丙也说「1210 我要」。</p>
+                      <div class="law-steps" id="lawSteps"></div>
+                    </div>
+                    <div class="law-work">
+                      <p class="sys-eyebrow">要件推演（点选你认为已满足的）</p>
+                      <div class="law-checklist" id="lawChecklist"></div>
+                      <button type="button" class="primary-lite" id="btnJudgeLaw">判定合同是否成立</button>
+                      <div class="law-party" id="lawParty">
+                        <p class="sys-eyebrow">当事人关系</p>
+                        <div class="party-row">
+                          <button type="button" class="party on" data-party="yi">乙 vs 甲</button>
+                          <button type="button" class="party" data-party="bing">丙 vs 甲</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="tutor-float" id="tutorFloat" aria-label="学科助教">
+                  <div class="tutor-float-head">
+                    <span class="avatar-wrap tone-purple sm"><img class="lumo sm" src="assets/lumo-figma.png" alt="" /></span>
+                    <div>
+                      <strong>学科助教</strong>
+                      <p id="coachMission">根据你当前操作即时反馈</p>
+                    </div>
+                    <button type="button" class="link-chat" id="btnExpandChat" title="在对话中展开">对话</button>
+                  </div>
+                  <div class="tutor-float-body" id="coachLive"></div>
+                  <div class="coach-choices" id="coachChoices"></div>
+                </aside>
+              </div>
+
+              <form class="canvas-composer" id="canvasComposer">
+                <input type="text" id="canvasInput" placeholder="问助教… 简短回答会显示在卡片上" autocomplete="off" />
+                <button type="submit" class="send" aria-label="发送">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4.5 12.5 8 8.5 11.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
+        </div><!-- /.main-body -->
+
+        <aside class="space-panel" id="spacePanel" hidden aria-label="学科空间">
+          <div class="space-panel-head">
+            <h2 id="spacePanelTitle">学科空间</h2>
+            <button type="button" class="space-close" id="btnSpaceClose" aria-label="关闭">×</button>
+          </div>
+          <div class="space-panel-body" id="spacePanelBody"></div>
+        </aside>
+      </main>
+    </div>
+
+    <aside class="demo-panel">
+      <h2>演示</h2>
+      <p>对话 / 自由练 / 讲授</p>
+      <button type="button" class="demo-btn" data-demo="teach">
+        <strong>讲授养成</strong>
+        <span>边说边写 · 精灵成长</span>
+      </button>
+      <button type="button" class="demo-btn" data-demo="s3">
+        <strong>数学 · 自由练</strong>
+        <span>五道动手任务</span>
+      </button>
+      <button type="button" class="demo-btn" data-demo="nursing">
+        <strong>护理 · 系统图</strong>
+        <span>解剖热点</span>
+      </button>
+      <button type="button" class="demo-btn" data-demo="law">
+        <strong>法学 · 合同</strong>
+        <span>要件推演</span>
+      </button>
+      <button type="button" class="demo-btn" data-demo="eng">
+        <strong>英语 · 口语</strong>
+        <span>语音 + 拖词</span>
+      </button>
+      <button type="button" class="demo-btn" data-demo="s1">
+        <strong>数学 · 对话</strong>
+        <span>引导复习</span>
+      </button>
+      <div class="demo-tips">
+        <p>提示</p>
+        <ul>
+          <li>「讲授」= 你当老师养成精灵</li>
+          <li>自由练底栏可问助教</li>
+          <li>左缘右滑开导航</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <script src="subjects.js"></script>
+  <script src="canvas.js"></script>
+  <script src="teach.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
