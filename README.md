@@ -1,11 +1,11 @@
-# AIUI
+# AIUI Experience Innovation - Review
 
 Tablet AI 助教相关设计与原型工作区。
 
 ## 交互原型 · Agent 协助复习
 
 **推荐（Windows）**：双击 `prototype/打开原型.bat`  
-会启动本地服务并自动打开浏览器：http://127.0.0.1:5173/
+会启动本地服务并自动打开浏览器：http://127.0.0.1:5174/
 
 若 bat 被拦截，也可在资源管理器中直接双击 `prototype/index.html`。
 

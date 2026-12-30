@@ -1,6 +1,6 @@
 ﻿# Local static server (no Python/Node required)
 $ErrorActionPreference = "Stop"
-$port = 5173
+$port = 5174
 $root = $PSScriptRoot
 $url = "http://127.0.0.1:$port/"
 

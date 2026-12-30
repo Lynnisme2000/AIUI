@@ -1,5 +1,8 @@
 .tools/
+_lynn-upload/
+_aiui-org/
 node_modules/
+maggie/
 .DS_Store
 Thumbs.db
 *.log

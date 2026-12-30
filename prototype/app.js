@@ -342,7 +342,7 @@
     state.tried = new Set();
     state.scenario = null;
     state.sparks = 0;
-    sparkPills.hidden = true;
+    if (sparkPills) sparkPills.hidden = true;
     renderChips();
     syncEngComposer();
     await showSubjectHome();
@@ -572,11 +572,13 @@
 
   function lightSpark(n = state.sparks + 1) {
     state.sparks = Math.min(3, n);
-    sparkPills.hidden = false;
-    sparkPills.querySelectorAll(".spark").forEach((el, i) => {
-      el.classList.toggle("lit", i < state.sparks);
-      el.textContent = i < state.sparks ? "✦" : "◇";
-    });
+    if (sparkPills) {
+      sparkPills.hidden = false;
+      sparkPills.querySelectorAll(".spark").forEach((el, i) => {
+        el.classList.toggle("lit", i < state.sparks);
+        el.textContent = i < state.sparks ? "✦" : "◇";
+      });
+    }
     const lines = [
       "准备好了 · 随时开始复习",
       "已点亮 1/3 · 极限直觉在升温",
@@ -691,7 +693,7 @@
     state.scenario = "s1";
     state.tried = new Set();
     lightSpark(0);
-    sparkPills.hidden = true;
+    if (sparkPills) sparkPills.hidden = true;
     sparkLine.textContent = "对话复习进行中";
 
     const text = seedText || "我想复习一下函数极限";
@@ -1411,7 +1413,7 @@
     state.tried = new Set();
     state.scenario = null;
     state.sparks = 0;
-    sparkPills.hidden = true;
+    if (sparkPills) sparkPills.hidden = true;
     if (sparkLine) sparkLine.textContent = subjectMeta().subtitle;
     renderChips();
     dropOverlay.hidden = true;
@@ -1835,7 +1837,7 @@
       state.files = [];
       state.tried = new Set();
       state.sparks = 0;
-      sparkPills.hidden = true;
+      if (sparkPills) sparkPills.hidden = true;
       renderChips();
       if (demo === "s3") {
         setMode("canvas");
