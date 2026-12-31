@@ -41,13 +41,150 @@
     voiceStep: 0,
     voiceTopic: "clinic",
     spaceOpen: false,
+    /** main = 顶栏进入主区；space = 右侧学习空间内模块 */
+    teachLocale: "main",
+    creatureStyle: "plant",
+    myWorldOpen: false,
   };
 
   const mainEl = document.querySelector(".main");
+  const headerActions = document.querySelector(".header-actions");
+  const btnChatHome = document.getElementById("btnChatHome");
   const spacePanel = document.getElementById("spacePanel");
   const spacePanelBody = document.getElementById("spacePanelBody");
   const spacePanelTitle = document.getElementById("spacePanelTitle");
   const btnSubjectSpace = document.getElementById("btnSubjectSpace");
+  const mySpace = document.getElementById("mySpace");
+  const myWorld = document.getElementById("myWorld");
+  const myWorldPlots = document.getElementById("myWorldPlots");
+  const myWorldStyleLabel = document.getElementById("myWorldStyleLabel");
+  const myWorldBadge = document.getElementById("myWorldBadge");
+
+  /** Others/plant-sprite-colors：学科 ↔ 植物种类（仅「植物」养成物生效） */
+  const PLANT_SPECIES = {
+    sunflower: { id: "sunflower", cn: "向日葵", nick: "葵葵" },
+    tulip: { id: "tulip", cn: "郁金香", nick: "郁郁" },
+    lilybell: { id: "lilybell", cn: "铃兰", nick: "铃铃" },
+    hydrangea: { id: "hydrangea", cn: "绣球", nick: "球球" },
+    mandarin: { id: "mandarin", cn: "橘子", nick: "桔桔" },
+  };
+  const SUBJECT_PLANT = {
+    math: "sunflower",
+    cs: "mandarin",
+    eng: "lilybell",
+    nursing: "hydrangea",
+    law: "tulip",
+  };
+  const STAGE_LABELS = ["初见", "入门", "开窍", "融会", "通透"];
+  const STAGE_MINS = [0, 18, 38, 62, 85];
+  const STAGE_MOTIONS = ["pop", "sway", "hop", "glow", "float"];
+
+  /** 各学科学习精灵 / 植物（成长随知识点进度） */
+  const SPIRIT_ROSTER = [
+    { id: "math", subject: "math", plantKey: "sunflower", plant: "葵葵", spirit: "数学小芽", label: "高等数学", plot: "sun" },
+    { id: "cs", subject: "cs", plantKey: "mandarin", plant: "桔桔", spirit: "计算机小芽", label: "计算机", plot: "shade" },
+    { id: "eng", subject: "eng", plantKey: "lilybell", plant: "铃铃", spirit: "英语小芽", label: "大学英语", plot: "sun" },
+    { id: "nursing", subject: "nursing", plantKey: "hydrangea", plant: "球球", spirit: "护理小芽", label: "护理学", plot: "mist" },
+    { id: "law", subject: "law", plantKey: "tulip", plant: "郁郁", spirit: "法学小芽", label: "法学", plot: "stone" },
+  ];
+
+  const STYLE_ART = {
+    spirit: [
+      "assets/spirit-sprout-0.png",
+      "assets/spirit-sprout-1.png",
+      "assets/spirit-sprout-2.png",
+      "assets/spirit-sprout-3.png",
+      "assets/spirit-sprout-4.png",
+    ],
+  };
+
+  function plantKeyFor(subject) {
+    return SUBJECT_PLANT[subject] || "sunflower";
+  }
+
+  function plantArt(species, stageIdx) {
+    const key = PLANT_SPECIES[species] ? species : "sunflower";
+    const n = Math.max(0, Math.min(4, Number(stageIdx) || 0)) + 1;
+    return `assets/plants/${key}/${key}-0${n}.png`;
+  }
+
+  function plantStagesFor(subject) {
+    const key = plantKeyFor(subject);
+    const meta = PLANT_SPECIES[key];
+    return STAGE_LABELS.map((label, i) => ({
+      name: `${meta.nick} · ${label}`,
+      min: STAGE_MINS[i],
+      art: plantArt(key, i),
+      motion: STAGE_MOTIONS[i],
+    }));
+  }
+
+  function masteryFor(subject) {
+    const pct = window.AIUI_SPACE?.[subject]?.graph?.percent;
+    return typeof pct === "number" ? pct : 40;
+  }
+
+  function stageIndexFromMastery(pct) {
+    if (pct >= 85) return 4;
+    if (pct >= 62) return 3;
+    if (pct >= 38) return 2;
+    if (pct >= 18) return 1;
+    return 0;
+  }
+
+  function spiritStageFor(subject) {
+    return stageIndexFromMastery(masteryFor(subject));
+  }
+
+  function stageArt(i, style = state.creatureStyle, subject = state.subject) {
+    if (style === "plant") return plantArt(plantKeyFor(subject), i);
+    const pack = STYLE_ART.spirit;
+    const idx = Math.max(0, Math.min(pack.length - 1, Number(i) || 0));
+    return pack[idx];
+  }
+
+  function creatureName(sp, style = state.creatureStyle) {
+    return style === "spirit" ? sp.spirit : sp.plant;
+  }
+
+  function syncTeachCreature({ announce = false } = {}) {
+    if (state.creatureStyle === "plant") {
+      window.AIUI?.setCreatureStyle?.("plant", {
+        announce,
+        stages: plantStagesFor(state.subject),
+      });
+    } else {
+      window.AIUI?.setCreatureStyle?.("spirit", { announce });
+    }
+    window.AIUI?.setSpiritStage?.(spiritStageFor(state.subject), {
+      syncXp: true,
+      announce: false,
+    });
+  }
+
+  function setCreatureStyle(style, { openTeach = false } = {}) {
+    const key = style === "spirit" ? "spirit" : "plant";
+    state.creatureStyle = key;
+    document.querySelectorAll(".demo-creature").forEach((b) => {
+      b.classList.toggle("on", b.dataset.style === key);
+    });
+    const announce = state.mode === "teach" || openTeach;
+    if (key === "plant") {
+      window.AIUI?.setCreatureStyle?.("plant", {
+        announce,
+        stages: plantStagesFor(state.subject),
+      });
+    } else {
+      window.AIUI?.setCreatureStyle?.("spirit", { announce });
+    }
+    if (openTeach && state.mode !== "teach" && state.teachLocale === "main") {
+      setMode("teach");
+    } else if (state.mode === "teach") {
+      window.AIUI?.setSpiritStage?.(spiritStageFor(state.subject), { syncXp: true, announce: false });
+    }
+    if (state.myWorldOpen) renderMyWorld();
+    if (state.spaceOpen) renderSpacePanel();
+  }
 
   const voiceScripts = {
     clinic: [
@@ -196,11 +333,7 @@
     modeChat.hidden = false;
     modeCanvas.hidden = true;
     if (modeTeach) modeTeach.hidden = true;
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      const on = btn.dataset.mode === "chat";
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-selected", on ? "true" : "false");
-    });
+    syncModeChrome("chat");
     setNavCollapsed(false);
     if (sparkLine) {
       sparkLine.hidden = false;
@@ -283,32 +416,48 @@
     }
   }
 
-  function setMode(mode) {
-    exitVoiceCall();
-    state.mode = mode;
-    modeChat.hidden = mode !== "chat";
-    modeCanvas.hidden = mode !== "canvas";
-    if (modeTeach) modeTeach.hidden = mode !== "teach";
+  function syncModeChrome(mode) {
+    btnChatHome?.classList.toggle("on", mode === "chat");
+    btnChatHome?.setAttribute("aria-pressed", mode === "chat" ? "true" : "false");
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       const on = btn.dataset.mode === mode;
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
+    headerActions?.classList.toggle("locale-space", state.teachLocale === "space");
+  }
+
+  function setMode(mode) {
+    exitVoiceCall();
+    state.mode = mode;
+
+    modeChat.hidden = mode !== "chat";
+    modeCanvas.hidden = mode !== "canvas";
+    if (modeTeach) modeTeach.hidden = mode !== "teach";
+    syncModeChrome(mode);
     applyHeaderForMode(mode);
     if (mode === "canvas") {
       setNavCollapsed(true);
       if (sparkLine) {
         sparkLine.hidden = false;
-        sparkLine.textContent = "自由练 · 动手操作即反馈";
+        sparkLine.textContent =
+          state.teachLocale === "space"
+            ? "自由练习 · 学习空间保持展开"
+            : "自由练习 · 动手操作即反馈";
       }
       window.AIUI?.startClassroom?.(state.subject);
     } else if (mode === "teach") {
       setNavCollapsed(true);
       if (sparkLine) {
         sparkLine.hidden = false;
-        sparkLine.textContent = "讲授养成 · 边说边写 · 养成小芽";
+        sparkLine.textContent =
+          state.teachLocale === "space"
+            ? "旋转课堂 · 学习空间保持展开"
+            : "旋转课堂 · 边说边写 · 养成小芽";
       }
+      syncTeachCreature({ announce: false });
       window.AIUI?.startTeach?.(state.subject);
+      window.AIUI?.setSpiritStage?.(spiritStageFor(state.subject), { syncXp: true, announce: false });
     } else {
       setNavCollapsed(false);
       if (sparkLine) {
@@ -316,14 +465,23 @@
         sparkLine.textContent = subjectMeta().subtitle;
       }
     }
+
+    // 教学位置 = 学习空间内：切自由练习 / 旋转课堂时主区换页，侧栏保持展开
+    if (state.teachLocale === "space" && (mode === "canvas" || mode === "teach")) {
+      setSpaceOpen(true);
+    } else if (state.spaceOpen) {
+      renderSpacePanel();
+    }
     syncEngComposer();
   }
 
   async function switchSubject(id, { openCanvas = false, startLearn = false } = {}) {
     state.subject = id;
     const meta = subjectMeta();
+    if (state.myWorldOpen) renderMyWorld();
     if (state.mode === "teach") {
       applyHeaderForMode("teach");
+      syncTeachCreature({ announce: false });
     } else {
       headerTitle.textContent = meta.title;
     }
@@ -511,7 +669,7 @@
     if (state.subject !== "dean") {
       const teachBtn = el("button", "reco-ghost teach-entry");
       teachBtn.type = "button";
-      teachBtn.textContent = "我来讲 · 养成小芽";
+      teachBtn.textContent = "旋转课堂 · 养成小芽";
       teachBtn.addEventListener("click", () => setMode("teach"));
       actions.appendChild(teachBtn);
     }
@@ -1639,8 +1797,26 @@
   function renderSpacePanel() {
     if (!spacePanelBody) return;
     const pack = spaceFor(state.subject);
-    if (spacePanelTitle) spacePanelTitle.textContent = "学科空间";
+    if (spacePanelTitle) spacePanelTitle.textContent = "学习空间";
     spacePanelBody.innerHTML = "";
+
+    if (state.teachLocale === "space") {
+      const mods = document.createElement("div");
+      mods.className = "space-modules";
+      mods.innerHTML = `<p class="my-space-hint" style="margin:0 0 2px">教学入口 · 切换主区页面，本栏保持展开</p>`;
+      [
+        { mode: "canvas", title: "自由练习", desc: "切到画布页 · 动手练习" },
+        { mode: "teach", title: "旋转课堂", desc: "切到讲授页 · 养成精灵" },
+      ].forEach((m) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "space-module" + (state.mode === m.mode ? " on" : "");
+        b.innerHTML = `<strong>${m.title}</strong><span>${m.desc}</span>`;
+        b.addEventListener("click", () => setMode(m.mode));
+        mods.appendChild(b);
+      });
+      spacePanelBody.appendChild(mods);
+    }
 
     (pack.stats || []).forEach((st) => {
       const btn = document.createElement("button");
@@ -1702,6 +1878,144 @@
     setSpaceOpen(!state.spaceOpen);
   });
   document.getElementById("btnSpaceClose")?.addEventListener("click", () => setSpaceOpen(false));
+
+  btnChatHome?.addEventListener("click", () => setMode("chat"));
+
+  function renderMyWorld() {
+    if (!myWorldPlots) return;
+    const style = state.creatureStyle === "spirit" ? "spirit" : "plant";
+    const hintEl = document.getElementById("myWorldHint");
+    if (myWorldStyleLabel) {
+      myWorldStyleLabel.textContent =
+        style === "spirit"
+          ? "摩尔庄园风 · 精灵们住在这里"
+          : "植物园 · 每科一种植物 · 多阶段同田";
+    }
+    if (myWorldBadge) {
+      myWorldBadge.textContent =
+        style === "plant" ? `${SPIRIT_ROSTER.length} 科植物` : `${SPIRIT_ROSTER.length} 座小屋`;
+    }
+    if (hintEl) {
+      hintEl.textContent =
+        style === "spirit"
+          ? "点小屋找精灵玩伴 · 成长越高精灵越亮"
+          : "植物模式：每科一种植物，田里并排多阶段";
+    }
+    myWorld?.setAttribute("data-style", style);
+    myWorldPlots.innerHTML = "";
+    myWorldPlots.className =
+      "my-world-plots" +
+      (style === "plant" ? " is-plant-garden" : " is-mole-manor");
+
+    SPIRIT_ROSTER.forEach((sp, i) => {
+      const pct = masteryFor(sp.subject);
+      const stage = spiritStageFor(sp.subject);
+      const plot = document.createElement("button");
+      plot.type = "button";
+      plot.className =
+        "my-plot" +
+        (state.subject === sp.subject ? " on" : "") +
+        ` plot-${sp.plot}` +
+        ` stage-${stage}` +
+        (style === "plant" ? " my-plot--garden" : " my-plot--mole");
+      plot.style.setProperty("--i", String(i));
+
+      if (style === "plant") {
+        const species = PLANT_SPECIES[sp.plantKey] || PLANT_SPECIES.sunflower;
+        const sprouts = STAGE_LABELS.map((_, s) => {
+          const unlocked = s <= stage;
+          return `<span class="my-garden-sprout ${unlocked ? "on" : "locked"}" data-stage="${s}" title="${species.cn} · ${STAGE_LABELS[s]}">
+            <img src="${plantArt(sp.plantKey, s)}" alt="" />
+          </span>`;
+        }).join("");
+        plot.innerHTML = `
+          <span class="my-plot-soil my-plot-soil--wide" aria-hidden="true"></span>
+          <span class="my-garden-row">${sprouts}</span>
+          <span class="my-plot-meta">
+            <strong>${sp.plant} · ${species.cn}</strong>
+            <small>${sp.label} · 进度 ${pct}% · 已长出 ${stage + 1}/5</small>
+          </span>
+        `;
+      } else {
+        const houseTone = ["rose", "sky", "mint", "lilac", "butter"][i % 5];
+        plot.innerHTML = `
+          <span class="mole-pad" aria-hidden="true">
+            <span class="mole-house tone-${houseTone}">
+              <span class="mole-roof"></span>
+              <span class="mole-wall">
+                <span class="mole-door"></span>
+                <span class="mole-win"></span>
+              </span>
+              <span class="mole-chimney"></span>
+            </span>
+            <span class="mole-rug"></span>
+          </span>
+          <span class="my-plot-sprout mole-spirit">
+            <img src="${stageArt(stage, "spirit", sp.subject)}" alt="" />
+            <span class="mole-shadow"></span>
+          </span>
+          <span class="mole-nameplate">
+            <strong>${creatureName(sp, "spirit")}</strong>
+            <small>${sp.label} · Lv.${stage + 1}</small>
+          </span>
+        `;
+      }
+
+      plot.addEventListener("click", () => {
+        state.subject = sp.subject;
+        document.querySelectorAll(".tutor-card").forEach((c) => {
+          c.classList.toggle("active", c.dataset.tutor === sp.subject);
+        });
+        if (state.mode === "teach") syncTeachCreature({ announce: false });
+        renderMyWorld();
+      });
+      myWorldPlots.appendChild(plot);
+    });
+  }
+
+  function setMyWorldOpen(open) {
+    state.myWorldOpen = !!open;
+    if (myWorld) {
+      myWorld.hidden = !open;
+      myWorld.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    document.getElementById("tablet")?.classList.toggle("my-world-open", !!open);
+    mySpace?.classList.toggle("open", !!open);
+    document.getElementById("btnMySpace")?.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) renderMyWorld();
+  }
+
+  document.getElementById("btnMySpace")?.addEventListener("click", () => {
+    setMyWorldOpen(!state.myWorldOpen);
+  });
+  document.getElementById("btnMyWorldBack")?.addEventListener("click", () => setMyWorldOpen(false));
+
+  function setTeachLocale(locale) {
+    state.teachLocale = locale === "space" ? "space" : "main";
+    document.querySelectorAll(".demo-locale").forEach((b) => {
+      b.classList.toggle("on", b.dataset.locale === state.teachLocale);
+    });
+    headerActions?.classList.toggle("locale-space", state.teachLocale === "space");
+    if (state.teachLocale === "space") {
+      setSpaceOpen(true);
+      if (state.mode === "canvas" || state.mode === "teach") setMode(state.mode);
+      else renderSpacePanel();
+    } else if (state.mode === "canvas" || state.mode === "teach") {
+      setMode(state.mode);
+    } else if (state.spaceOpen) {
+      renderSpacePanel();
+    }
+  }
+
+  document.querySelectorAll(".demo-locale").forEach((btn) => {
+    btn.addEventListener("click", () => setTeachLocale(btn.dataset.locale));
+  });
+
+  document.querySelectorAll(".demo-creature").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setCreatureStyle(btn.dataset.style, { openTeach: true });
+    });
+  });
 
   document.getElementById("btnMic")?.addEventListener("click", () => {
     if (state.subject === "eng") {
@@ -1815,18 +2129,6 @@
   document.querySelectorAll("[data-demo]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const demo = btn.dataset.demo;
-      if (demo === "nursing") {
-        await switchSubject("nursing", { openCanvas: true });
-        return;
-      }
-      if (demo === "law") {
-        await switchSubject("law", { openCanvas: true });
-        return;
-      }
-      if (demo === "eng") {
-        await switchSubject("eng");
-        return;
-      }
       if (demo === "teach") {
         await switchSubject("math");
         setMode("teach");

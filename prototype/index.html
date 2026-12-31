@@ -87,7 +87,49 @@
           <img src="assets/icon-plus.svg" alt="" />
           <span>新增助教</span>
         </button>
+
+        <div class="my-space" id="mySpace">
+          <button type="button" class="my-space-toggle" id="btnMySpace" aria-expanded="false">
+            <span class="my-space-ico" aria-hidden="true">✦</span>
+            <span>我的空间</span>
+            <span class="my-space-chev" aria-hidden="true">›</span>
+          </button>
+        </div>
       </aside>
+
+      <!-- 全屏养成世界 -->
+      <div class="my-world" id="myWorld" hidden aria-hidden="true">
+        <div class="my-world-sky" aria-hidden="true"></div>
+        <div class="mole-decor" aria-hidden="true">
+          <span class="mole-cloud c1"></span>
+          <span class="mole-cloud c2"></span>
+          <span class="mole-cloud c3"></span>
+          <span class="mole-sun"></span>
+          <span class="mole-hill h1"></span>
+          <span class="mole-hill h2"></span>
+          <span class="mole-tree t1"></span>
+          <span class="mole-tree t2"></span>
+          <span class="mole-tree t3"></span>
+          <span class="mole-flower f1"></span>
+          <span class="mole-flower f2"></span>
+          <span class="mole-flower f3"></span>
+          <span class="mole-flower f4"></span>
+          <span class="mole-path"></span>
+        </div>
+        <header class="my-world-bar">
+          <button type="button" class="my-world-back" id="btnMyWorldBack" aria-label="返回">← 返回</button>
+          <div class="my-world-title">
+            <strong>我的空间</strong>
+            <span id="myWorldStyleLabel">植物园 · 知识点养成</span>
+          </div>
+          <span class="my-world-badge" id="myWorldBadge">5 块田</span>
+        </header>
+        <div class="my-world-land" id="myWorldLand">
+          <div class="my-world-soil" aria-hidden="true"></div>
+          <div class="my-world-plots" id="myWorldPlots"></div>
+        </div>
+        <p class="my-world-hint" id="myWorldHint">植物模式：每科一种植物，田里并排多阶段 · 精灵模式仍为白色小芽</p>
+      </div>
 
       <main class="main">
         <header class="header">
@@ -104,10 +146,10 @@
             </div>
           </div>
           <div class="header-actions">
-            <div class="mode-switch" role="tablist" aria-label="交互模式">
-              <button type="button" class="mode-btn on" data-mode="chat" role="tab" aria-selected="true">对话</button>
-              <button type="button" class="mode-btn" data-mode="canvas" role="tab" aria-selected="false">自由练</button>
-              <button type="button" class="mode-btn" data-mode="teach" role="tab" aria-selected="false">讲授</button>
+            <button type="button" class="chat-home-btn on" id="btnChatHome" data-mode="chat" aria-pressed="true">对话</button>
+            <div class="mode-switch" role="tablist" aria-label="练习模式">
+              <button type="button" class="mode-btn" data-mode="canvas" role="tab" aria-selected="false">自由练习</button>
+              <button type="button" class="mode-btn" data-mode="teach" role="tab" aria-selected="false">旋转课堂</button>
             </div>
             <button class="icon-btn" type="button" title="更多" aria-label="更多">
               <img src="assets/icon-more.svg" alt="" width="16" height="16" />
@@ -115,9 +157,9 @@
             <button class="icon-btn" type="button" id="btnReset" title="重置" aria-label="重置">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8a5 5 0 1 1 1.2 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 4.5V8h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button type="button" class="space-btn" id="btnSubjectSpace" title="学科空间">
+            <button type="button" class="space-btn" id="btnSubjectSpace" title="学习空间">
               <img src="assets/icon-space.svg" alt="" width="14" height="14" />
-              <span>学科空间</span>
+              <span>学习空间</span>
             </button>
           </div>
         </header>
@@ -198,7 +240,7 @@
                   </div>
                 </div>
 
-                <div class="spirit-float" id="spiritFloat" aria-label="学生小芽">
+                <div class="spirit-float" id="spiritFloat" data-creature="plant" aria-label="学生养成物">
                   <div class="spirit-card" id="spiritCard">
                     <p class="spirit-bubble" id="spiritBubble">准备好听课啦～</p>
                   </div>
@@ -206,11 +248,11 @@
                     <div class="spirit-aura"></div>
                     <div class="spirit-spark" aria-hidden="true"></div>
                     <div class="spirit-body spirit-body--art" id="spiritBody">
-                      <img class="spirit-art" id="spiritArt" src="assets/spirit-sprout-0.png" alt="小芽" />
+                      <img class="spirit-art" id="spiritArt" src="assets/plants/sunflower/sunflower-01.png" alt="葵葵" />
                     </div>
                     <div class="spirit-shadow"></div>
                   </div>
-                  <p class="spirit-name" id="spiritName">小芽 · 初见</p>
+                  <p class="spirit-name" id="spiritName">葵葵 · 初见</p>
                   <div class="teach-growth spirit-growth" id="headerTeachGrowth">
                     <span id="teachXpLabel">掌握 0%</span>
                     <div class="teach-xp"><i id="teachXpFill"></i></div>
@@ -506,9 +548,9 @@
         </div>
         </div><!-- /.main-body -->
 
-        <aside class="space-panel" id="spacePanel" hidden aria-label="学科空间">
+        <aside class="space-panel" id="spacePanel" hidden aria-label="学习空间">
           <div class="space-panel-head">
-            <h2 id="spacePanelTitle">学科空间</h2>
+            <h2 id="spacePanelTitle">学习空间</h2>
             <button type="button" class="space-close" id="btnSpaceClose" aria-label="关闭">×</button>
           </div>
           <div class="space-panel-body" id="spacePanelBody"></div>
@@ -518,26 +560,40 @@
 
     <aside class="demo-panel">
       <h2>演示</h2>
-      <p>对话 / 自由练 / 讲授</p>
+      <p class="demo-section-label">养成物切换</p>
+      <p class="demo-section-desc">旋转课堂右下角形象 · 同步「我的空间」</p>
+      <div class="demo-locale-row" id="demoCreatureRow" role="group" aria-label="养成物风格">
+        <button type="button" class="demo-creature on" data-style="plant" id="demoStylePlant">
+          <strong>植物</strong>
+          <span>学科分种 · 多阶段同田</span>
+        </button>
+        <button type="button" class="demo-creature" data-style="spirit" id="demoStyleSpirit">
+          <strong>精灵</strong>
+          <span>白色小芽 · 当前设计</span>
+        </button>
+      </div>
+
+      <p class="demo-section-label">教学位置切换</p>
+      <p class="demo-section-desc">自由练习 / 旋转课堂出现的位置</p>
+      <div class="demo-locale-row" role="group" aria-label="教学位置">
+        <button type="button" class="demo-locale on" data-locale="main" id="demoLocaleMain">
+          <strong>主区</strong>
+          <span>顶栏切换进入</span>
+        </button>
+        <button type="button" class="demo-locale" data-locale="space" id="demoLocaleSpace">
+          <strong>学习空间内</strong>
+          <span>侧栏入口切页 · 栏保持展开</span>
+        </button>
+      </div>
+
+      <p class="demo-section-label">场景快切</p>
       <button type="button" class="demo-btn" data-demo="teach">
-        <strong>讲授养成</strong>
+        <strong>旋转课堂</strong>
         <span>边说边写 · 精灵成长</span>
       </button>
       <button type="button" class="demo-btn" data-demo="s3">
-        <strong>数学 · 自由练</strong>
+        <strong>数学 · 自由练习</strong>
         <span>五道动手任务</span>
-      </button>
-      <button type="button" class="demo-btn" data-demo="nursing">
-        <strong>护理 · 系统图</strong>
-        <span>解剖热点</span>
-      </button>
-      <button type="button" class="demo-btn" data-demo="law">
-        <strong>法学 · 合同</strong>
-        <span>要件推演</span>
-      </button>
-      <button type="button" class="demo-btn" data-demo="eng">
-        <strong>英语 · 口语</strong>
-        <span>语音 + 拖词</span>
       </button>
       <button type="button" class="demo-btn" data-demo="s1">
         <strong>数学 · 对话</strong>
@@ -546,9 +602,9 @@
       <div class="demo-tips">
         <p>提示</p>
         <ul>
-          <li>「讲授」= 你当老师养成精灵</li>
-          <li>自由练底栏可问助教</li>
-          <li>左缘右滑开导航</li>
+          <li>「对话」单独入口；练习用右侧两钮</li>
+          <li>养成物：植物 ↔ 精灵，换右下角形象</li>
+          <li>「我的空间」= 全屏土地园，承载全部养成物</li>
         </ul>
       </div>
     </aside>

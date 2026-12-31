@@ -42,14 +42,33 @@
     liveTick: 0,
   };
 
-  /* 5 stages from growth sheet — mapped to content mastery % */
-  const STAGES = [
-    { name: "小芽 · 初见", min: 0, art: "assets/spirit-sprout-0.png", motion: "pop" },
-    { name: "小芽 · 入门", min: 18, art: "assets/spirit-sprout-1.png", motion: "sway" },
-    { name: "小芽 · 开窍", min: 38, art: "assets/spirit-sprout-2.png", motion: "hop" },
-    { name: "小芽 · 融会", min: 62, art: "assets/spirit-sprout-3.png", motion: "glow" },
-    { name: "小芽 · 通透", min: 85, art: "assets/spirit-sprout-4.png", motion: "float" },
-  ];
+  /* 植物 / 精灵两套形象 — 阶段跟掌握度绑定 */
+  const STYLE_PACKS = {
+    plant: {
+      label: "植物",
+      /* 默认数学·向日葵；切学科时由 app 注入对应植物包 */
+      stages: [
+        { name: "葵葵 · 初见", min: 0, art: "assets/plants/sunflower/sunflower-01.png", motion: "pop" },
+        { name: "葵葵 · 入门", min: 18, art: "assets/plants/sunflower/sunflower-02.png", motion: "sway" },
+        { name: "葵葵 · 开窍", min: 38, art: "assets/plants/sunflower/sunflower-03.png", motion: "hop" },
+        { name: "葵葵 · 融会", min: 62, art: "assets/plants/sunflower/sunflower-04.png", motion: "glow" },
+        { name: "葵葵 · 通透", min: 85, art: "assets/plants/sunflower/sunflower-05.png", motion: "float" },
+      ],
+    },
+    spirit: {
+      label: "精灵",
+      stages: [
+        { name: "小芽 · 初见", min: 0, art: "assets/spirit-sprout-0.png", motion: "pop" },
+        { name: "小芽 · 入门", min: 18, art: "assets/spirit-sprout-1.png", motion: "sway" },
+        { name: "小芽 · 开窍", min: 38, art: "assets/spirit-sprout-2.png", motion: "hop" },
+        { name: "小芽 · 融会", min: 62, art: "assets/spirit-sprout-3.png", motion: "glow" },
+        { name: "小芽 · 通透", min: 85, art: "assets/spirit-sprout-4.png", motion: "float" },
+      ],
+    },
+  };
+
+  let creatureStyle = "plant";
+  let STAGES = STYLE_PACKS.plant.stages;
 
   const LIVE_LINES = {
     math: ["嗯…", "哦这样啊", "极限是在靠近？", "那空心点呢？", "我有点懂了", "你再写一下那边"],
@@ -585,11 +604,12 @@
     applyTransform();
     setTool("pen");
     updateSpeakUi();
+    // 学科切换时，植物形象包可能已由外部更新；保持当前 style
     applySpiritStage(state.stage);
     renderGrowth();
     setFace("idle");
     spiritSay("准备好听课啦～", { voice: false, face: "idle" });
-    if (teachHint) teachHint.textContent = "点「开始讲述」边说边写 · 双指拖移无限白板 · 滚轮缩放";
+    if (teachHint) teachHint.textContent = "旋转课堂 · 点「开始讲述」边说边写 · 双指拖移 · 滚轮缩放";
     if (window.speechSynthesis) window.speechSynthesis.getVoices();
   }
 
@@ -597,6 +617,46 @@
     state.xp = 0;
     state.stage = 0;
     startTeach(state.subject);
+  }
+
+  /** Demo / 我的空间：强制切换养成阶段（花期） */
+  function setSpiritStage(i, { syncXp = true, announce = true } = {}) {
+    const idx = Math.max(0, Math.min(STAGES.length - 1, Number(i) || 0));
+    state.stage = idx;
+    if (syncXp) {
+      const st = STAGES[idx];
+      const nextMin = STAGES[idx + 1]?.min ?? 100;
+      state.xp = Math.min(99, Math.round((st.min + nextMin) / 2));
+      if (idx === STAGES.length - 1) state.xp = 92;
+      if (idx === 0) state.xp = 8;
+    }
+    applySpiritStage(idx, { announce });
+    renderGrowth();
+    return STAGES[idx];
+  }
+
+  /** Demo：植物 ↔ 精灵形象包；植物可按学科传入 stages */
+  function setCreatureStyle(style, { announce = true, stages = null } = {}) {
+    const key = style === "spirit" ? "spirit" : "plant";
+    creatureStyle = key;
+    if (key === "plant" && Array.isArray(stages) && stages.length) {
+      STAGES = stages.map((s) => ({ ...s }));
+      STYLE_PACKS.plant.stages = STAGES;
+    } else {
+      STAGES = STYLE_PACKS[key].stages;
+    }
+    spiritFloat?.setAttribute("data-creature", key);
+    const idx = Math.max(0, Math.min(STAGES.length - 1, state.stage));
+    applySpiritStage(idx, { announce: false });
+    if (announce) {
+      const tip =
+        key === "spirit"
+          ? "换上白色小芽啦～"
+          : `换成${STAGES[idx]?.name?.split("·")[0]?.trim() || "学科植物"}啦～`;
+      spiritSay(tip, { face: "grow" });
+    }
+    renderGrowth();
+    return { style: key, stages: STAGES.map((s) => ({ ...s })) };
   }
 
   clearBoard();
@@ -608,4 +668,9 @@
   window.AIUI = window.AIUI || {};
   window.AIUI.startTeach = startTeach;
   window.AIUI.resetTeach = resetTeach;
+  window.AIUI.setSpiritStage = setSpiritStage;
+  window.AIUI.setCreatureStyle = setCreatureStyle;
+  window.AIUI.getCreatureStyle = () => creatureStyle;
+  window.AIUI.getSpiritStages = () => STAGES.map((s) => ({ ...s }));
+  window.AIUI.getSpiritProgress = () => ({ xp: state.xp, stage: state.stage, style: creatureStyle });
 })();
