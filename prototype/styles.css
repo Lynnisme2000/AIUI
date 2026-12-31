@@ -2929,6 +2929,7 @@ body {
 
 /* —— Teach / 讲授养成 —— */
 .teach-room {
+  position: relative;
   height: 100%;
   min-height: 0;
   display: grid;
@@ -3341,22 +3342,21 @@ body {
 }
 .teach-dock {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(148px, 180px) minmax(160px, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 14px 7px;
+  gap: 10px;
+  padding: 7px 14px 8px;
   border-top: 1px solid rgba(121, 67, 213, 0.12);
   background: rgba(255,255,255,0.45);
   backdrop-filter: blur(10px);
 }
 .teach-tools {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: static;
+  transform: none;
   display: flex;
   gap: 5px;
+  justify-self: start;
 }
 .teach-tool {
   width: 30px;
@@ -3378,10 +3378,10 @@ body {
 .teach-speak {
   position: relative;
   flex: 0 0 auto;
-  width: auto;
-  min-width: 148px;
-  max-width: 200px;
-  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
   border: 0;
   border-radius: 999px;
   padding: 6px 16px;
@@ -3395,6 +3395,7 @@ body {
   justify-items: center;
   user-select: none;
   touch-action: none;
+  justify-self: center;
 }
 .teach-speak strong { font-size: 12px; font-weight: 600; }
 .teach-speak small { font-size: 9px; opacity: 0.88; }
@@ -3410,8 +3411,154 @@ body {
   animation: voicePulse 1.2s ease-out infinite;
   pointer-events: none;
 }
+.teach-caption {
+  justify-self: stretch;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid rgba(201, 191, 224, 0.45);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.72);
+  padding: 0 12px;
+  display: grid;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: #4a3d78;
+  box-shadow: none;
+}
+.teach-caption:hover {
+  background: rgba(255,255,255,0.9);
+  border-color: rgba(201, 191, 224, 0.7);
+}
+.teach-caption.live {
+  border-color: rgba(201, 191, 224, 0.65);
+  background: rgba(255,255,255,0.88);
+}
+.teach-caption-scroll {
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+.teach-caption-line {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #221d36;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.teach-caption-line.idle {
+  color: #8a849c;
+}
+.teach-caption-line.tick {
+  animation: captionIn 0.35s ease;
+}
+@keyframes captionIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.teach-transcript {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: end center;
+  padding: 16px 18px 64px;
+  background: rgba(34, 29, 54, 0.28);
+  backdrop-filter: blur(2px);
+}
+.teach-transcript[hidden] { display: none !important; }
+.teach-transcript-card {
+  width: min(520px, 100%);
+  max-height: min(420px, 72%);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.96);
+  border: 1px solid rgba(148, 95, 235, 0.22);
+  box-shadow: 0 18px 40px rgba(60, 40, 100, 0.22);
+  overflow: hidden;
+}
+.teach-transcript-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(201, 191, 224, 0.55);
+  background: linear-gradient(180deg, #f7f3ff, #fff);
+}
+.teach-transcript-head strong {
+  display: block;
+  font-size: 14px;
+  color: #221d36;
+}
+.teach-transcript-head span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #8a849c;
+}
+.teach-transcript-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(108, 67, 198, 0.08);
+  color: #514b66;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.teach-transcript-close:hover { background: rgba(108, 67, 198, 0.16); }
+.teach-transcript-list {
+  overflow: auto;
+  padding: 10px 12px 14px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.teach-transcript-empty {
+  margin: 18px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #8a849c;
+}
+.teach-transcript-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f7f3ff;
+}
+.teach-transcript-item time {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: #945feb;
+  font-weight: 600;
+  padding-top: 2px;
+}
+.teach-transcript-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #221d36;
+}
 
 @media (max-width: 980px) {
+  .teach-dock {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "tools speak"
+      "caption caption";
+  }
+  .teach-tools { grid-area: tools; }
+  .teach-speak { grid-area: speak; }
+  .teach-caption { grid-area: caption; height: 36px; }
   .stage {
     grid-template-columns: 1fr;
     padding: 12px;

@@ -2126,31 +2126,6 @@
   });
   edgeHit?.addEventListener("click", () => setNavCollapsed(false));
 
-  document.querySelectorAll("[data-demo]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const demo = btn.dataset.demo;
-      if (demo === "teach") {
-        await switchSubject("math");
-        setMode("teach");
-        return;
-      }
-      await switchSubject("math");
-      chat.innerHTML = "";
-      state.files = [];
-      state.tried = new Set();
-      state.sparks = 0;
-      if (sparkPills) sparkPills.hidden = true;
-      renderChips();
-      if (demo === "s3") {
-        setMode("canvas");
-        return;
-      }
-      setMode("chat");
-      if (demo === "s1") await startScenario1();
-      else await startScenario2();
-    });
-  });
-
   ;["dragenter", "dragover"].forEach((ev) => {
     dropZone.addEventListener(ev, (e) => {
       e.preventDefault();

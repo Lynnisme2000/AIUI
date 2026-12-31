@@ -274,6 +274,26 @@
                 <strong id="teachSpeakLabel">开始讲述</strong>
                 <small id="teachSpeakHint">点一下开始语音输入</small>
               </button>
+              <button type="button" class="teach-caption" id="btnTeachCaption" title="查看完整讲述列表" aria-label="语音字幕，点击查看完整讲述">
+                <span class="teach-caption-scroll" id="teachCaptionScroll" aria-live="polite">
+                  <span class="teach-caption-line idle" id="teachCaptionLine">点「开始讲述」后，这里滚动显示语音转文字</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="teach-transcript" id="teachTranscript" hidden>
+              <div class="teach-transcript-card" role="dialog" aria-labelledby="teachTranscriptTitle">
+                <header class="teach-transcript-head">
+                  <div>
+                    <strong id="teachTranscriptTitle">讲述列表</strong>
+                    <span>本轮语音转文字记录</span>
+                  </div>
+                  <button type="button" class="teach-transcript-close" id="btnTeachTranscriptClose" aria-label="关闭">×</button>
+                </header>
+                <div class="teach-transcript-list" id="teachTranscriptList">
+                  <p class="teach-transcript-empty" id="teachTranscriptEmpty">还没有讲述内容 · 点「开始讲述」边说边记</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -586,19 +606,6 @@
         </button>
       </div>
 
-      <p class="demo-section-label">场景快切</p>
-      <button type="button" class="demo-btn" data-demo="teach">
-        <strong>旋转课堂</strong>
-        <span>边说边写 · 精灵成长</span>
-      </button>
-      <button type="button" class="demo-btn" data-demo="s3">
-        <strong>数学 · 自由练习</strong>
-        <span>五道动手任务</span>
-      </button>
-      <button type="button" class="demo-btn" data-demo="s1">
-        <strong>数学 · 对话</strong>
-        <span>引导复习</span>
-      </button>
       <div class="demo-tips">
         <p>提示</p>
         <ul>

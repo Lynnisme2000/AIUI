@@ -15,6 +15,13 @@
   const btnSpeak = document.getElementById("btnTeachSpeak");
   const speakLabel = document.getElementById("teachSpeakLabel");
   const speakHint = document.getElementById("teachSpeakHint");
+  const btnCaption = document.getElementById("btnTeachCaption");
+  const captionScroll = document.getElementById("teachCaptionScroll");
+  const captionLine = document.getElementById("teachCaptionLine");
+  const transcriptPanel = document.getElementById("teachTranscript");
+  const transcriptList = document.getElementById("teachTranscriptList");
+  const transcriptEmpty = document.getElementById("teachTranscriptEmpty");
+  const btnTranscriptClose = document.getElementById("btnTeachTranscriptClose");
   if (!canvas || !world || !frame) return;
 
   const ctx = canvas.getContext("2d");
@@ -40,6 +47,10 @@
     audio: null,
     liveTimer: null,
     liveTick: 0,
+    captionTimer: null,
+    captionTick: 0,
+    captions: [],
+    captionRound: 0,
   };
 
   /* 植物 / 精灵两套形象 — 阶段跟掌握度绑定 */
@@ -77,6 +88,50 @@
     nursing: ["嗯…", "哦这样啊", "先听诊吗？", "记下了", "那触诊呢？"],
     law: ["嗯…", "哦这样啊", "要约要确定？", "那承诺呢？", "我懂一点了"],
     dean: ["嗯…", "哦这样啊", "记下了", "还有哪科？"],
+  };
+
+  /** 演示用：讲述时滚动的语音转文字字幕 */
+  const CAPTION_LINES = {
+    math: [
+      "极限就是让自变量无限靠近某个值…",
+      "注意函数值可以不取到，只要无限接近就行。",
+      "左边逼近和右边逼近要一致，才叫极限存在。",
+      "空心点表示这里没有定义，但不妨碍极限。",
+      "我在白板上标一下 x 趋于 2 的过程。",
+    ],
+    cs: [
+      "时间复杂度描述的是规模变大时增长有多快…",
+      "O(n) 就是大致跟输入规模成正比。",
+      "链表插入很快，但随机访问不如数组。",
+      "我画一下指针怎么串起来。",
+      "空间换时间有时候也值得。",
+    ],
+    eng: [
+      "Present perfect connects past actions to now…",
+      "We use have or has plus the past participle.",
+      "If the pain is still going on, prefer have had.",
+      "Let me write one example on the board.",
+      "Did locks it in the past — different meaning.",
+    ],
+    nursing: [
+      "先观察呼吸频率和胸廓起伏…",
+      "听诊从肺尖到肺底，左右对比。",
+      "注意有没有干啰音或湿啰音。",
+      "我把顺序写在白板上。",
+      "触诊再确认一下有没有压痛。",
+    ],
+    law: [
+      "要约必须内容确定，并且表明受拘束的意思…",
+      "承诺要对要约内容表示同意。",
+      "迟到的承诺一般视为新要约。",
+      "我把要件列在白板上。",
+      "合同成立还要看意思表示是否真实。",
+    ],
+    dean: [
+      "今天各科进度我先帮你对一下…",
+      "薄弱点集中在概念衔接。",
+      "建议先补极限，再看代码复杂度。",
+    ],
   };
 
   const SUMMARY = {
@@ -360,6 +415,92 @@
     }, 3200);
   }
 
+  function formatCaptionTime(ts = Date.now()) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(
+      d.getSeconds()
+    ).padStart(2, "0")}`;
+  }
+
+  function setCaptionIdle(text) {
+    if (!captionLine) return;
+    captionLine.className = "teach-caption-line idle";
+    captionLine.textContent = text;
+    btnCaption?.classList.toggle("live", false);
+  }
+
+  function pushCaption(text, { live = true } = {}) {
+    const entry = {
+      id: `${Date.now()}-${state.captions.length}`,
+      text,
+      at: Date.now(),
+      round: state.captionRound,
+      subject: state.subject,
+    };
+    state.captions.push(entry);
+    if (captionLine) {
+      captionLine.className = "teach-caption-line" + (live ? " live" : "");
+      captionLine.textContent = text;
+      captionLine.classList.remove("tick");
+      void captionLine.offsetWidth;
+      captionLine.classList.add("tick");
+    }
+    btnCaption?.classList.toggle("live", !!live);
+    if (captionScroll) captionScroll.scrollTop = captionScroll.scrollHeight;
+    if (transcriptPanel && !transcriptPanel.hidden) renderTranscriptList();
+    return entry;
+  }
+
+  function renderTranscriptList() {
+    if (!transcriptList) return;
+    const items = state.captions;
+    if (transcriptEmpty) transcriptEmpty.hidden = items.length > 0;
+    transcriptList.querySelectorAll(".teach-transcript-item").forEach((el) => el.remove());
+    items.forEach((c) => {
+      const row = document.createElement("article");
+      row.className = "teach-transcript-item";
+      row.innerHTML = `
+        <time>${formatCaptionTime(c.at)}</time>
+        <p>${c.text}</p>
+      `;
+      transcriptList.appendChild(row);
+    });
+    transcriptList.scrollTop = transcriptList.scrollHeight;
+  }
+
+  function openTranscript() {
+    if (!transcriptPanel) return;
+    transcriptPanel.hidden = false;
+    renderTranscriptList();
+  }
+
+  function closeTranscript() {
+    if (transcriptPanel) transcriptPanel.hidden = true;
+  }
+
+  function stopCaptions() {
+    clearInterval(state.captionTimer);
+    state.captionTimer = null;
+    state.captionTick = 0;
+    btnCaption?.classList.toggle("live", false);
+  }
+
+  function startCaptions() {
+    stopCaptions();
+    state.captionRound += 1;
+    state.captionTick = 0;
+    const lines = CAPTION_LINES[state.subject] || CAPTION_LINES.math;
+    pushCaption(lines[0], { live: true });
+    state.captionTimer = setInterval(() => {
+      if (!state.speaking) return;
+      state.captionTick += 1;
+      const line = lines[state.captionTick % lines.length];
+      // 略作变化，避免完全重复感
+      const suffix = state.captionTick > 0 && state.captionTick % lines.length === 0 ? "（继续）" : "";
+      pushCaption(line + suffix, { live: true });
+    }, 2600);
+  }
+
   function startSpeaking() {
     state.speaking = true;
     state.speakStarted = Date.now();
@@ -370,13 +511,20 @@
     chime("listen");
     if (teachHint) teachHint.textContent = "讲述中：边说边在白板上标重点，小芽会跟听。";
     startLiveReactions();
+    startCaptions();
   }
 
   function stopSpeaking() {
     if (!state.speaking) return;
     stopLiveReactions();
+    stopCaptions();
     state.speaking = false;
     updateSpeakUi();
+    setCaptionIdle(
+      state.captions.length
+        ? "讲述已结束 · 点此查看完整讲述列表"
+        : "点「开始讲述」后，这里滚动显示语音转文字"
+    );
     const holdMs = Date.now() - state.speakStarted;
     const gain = Math.min(28, holdMs / 160 + state.sessionStroke / 40 + 6);
     state.xp = Math.min(100, state.xp + gain);
@@ -444,7 +592,7 @@
   }
 
   frame.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".spirit-float, .teach-dock, .teach-top, .teach-board-hint")) return;
+    if (e.target.closest(".spirit-float, .teach-dock, .teach-top, .teach-board-hint, .teach-transcript")) return;
     state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     frame.setPointerCapture?.(e.pointerId);
 
@@ -567,6 +715,11 @@
   });
 
   btnSpeak?.addEventListener("click", () => toggleSpeaking());
+  btnCaption?.addEventListener("click", () => openTranscript());
+  btnTranscriptClose?.addEventListener("click", () => closeTranscript());
+  transcriptPanel?.addEventListener("click", (e) => {
+    if (e.target === transcriptPanel) closeTranscript();
+  });
 
   // Drag spirit float a bit so it feels on-board
   let spiritDrag = null;
@@ -664,6 +817,7 @@
   setTool("pen");
   updateSpeakUi();
   renderGrowth();
+  setCaptionIdle("点「开始讲述」后，这里滚动显示语音转文字");
 
   window.AIUI = window.AIUI || {};
   window.AIUI.startTeach = startTeach;
